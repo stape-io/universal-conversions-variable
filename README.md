@@ -36,7 +36,7 @@ The Item ID Builder replaces the Product ID of each item with text built from a 
 
 Each token takes the first value found in this list:
 
-1. `{id}`: the original Product ID, read with the Product ID/SKU Key (or the Additional Product ID/SKU Key, if enabled). The name `id` is reserved, so Pattern Variables don't accept it.
+1. `{id}`: the original Product ID, read with the Product ID Key (or the Additional Product ID Key, if enabled). The name `id` is reserved, so Pattern Variables don't accept it.
 2. The hostname lookup value, when the token is the lookup's **Token Name**.
 3. The **Pattern Variables** row with the same Token Name. Source **Value** gives the text or GTM variable of the Value column. Source **Item key** reads the item key named in the Value column.
 4. The item key with the same name. A dot reads a nested key: `{dimensions.size}` reads `size` inside `dimensions`.
@@ -53,7 +53,7 @@ The rebuilt ID is always a string. A pattern with no token is ignored, as if a t
 
 A Shopify store sells in France on `www.example.fr` and in Italy on `example.it`. Its Merchant Center feeds use IDs like `shopify_FR_501_9002`. The variable is set up with:
 
-- Input Array `{{DLV - ecommerce.items}}`, Product ID/SKU Key `item_id`.
+- Input Array `{{DLV - ecommerce.items}}`, Product ID Key `item_id`.
 - ID Pattern `shopify_{market}_{item_id}_{variant}`.
 - Pattern Variables: `variant`, Source **Item key**, Value `item_variant`.
 - Hostname lookup: Token Name `market`, rows `example.fr` = `FR` and `example.it` = `IT`.

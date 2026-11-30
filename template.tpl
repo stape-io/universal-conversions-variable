@@ -98,13 +98,13 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "returnParametersGroup",
-    "displayName": "",
+    "displayName": "Parameter to return",
     "groupStyle": "NO_ZIPPY",
     "subParams": [
       {
         "type": "RADIO",
         "name": "meta_task",
-        "displayName": "What to return",
+        "displayName": "",
         "radioItems": [
           {
             "value": "contents",
@@ -142,7 +142,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "RADIO",
         "name": "ga4_task",
-        "displayName": "What to return",
+        "displayName": "",
         "radioItems": [
           {
             "value": "value",
@@ -172,7 +172,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "RADIO",
         "name": "rakuten_task",
-        "displayName": "What to return",
+        "displayName": "",
         "radioItems": [
           {
             "value": "items",
@@ -193,7 +193,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "RADIO",
         "name": "gAdsOff_task",
-        "displayName": "What to return",
+        "displayName": "",
         "radioItems": [
           {
             "value": "value",
@@ -217,7 +217,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "RADIO",
         "name": "klaviyo_task",
-        "displayName": "What to return",
+        "displayName": "",
         "radioItems": [
           {
             "value": "value",
@@ -246,7 +246,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "RADIO",
         "name": "microsoft_task",
-        "displayName": "What to return",
+        "displayName": "",
         "radioItems": [
           {
             "value": "value",
@@ -266,7 +266,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "RADIO",
         "name": "tiktok_task",
-        "displayName": "What to return",
+        "displayName": "",
         "radioItems": [
           {
             "value": "contents",
@@ -322,7 +322,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "RADIO",
         "name": "twitter_task",
-        "displayName": "What to return",
+        "displayName": "",
         "radioItems": [
           {
             "value": "contents",
@@ -347,7 +347,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "RADIO",
         "name": "criteo_task",
-        "displayName": "What to return",
+        "displayName": "",
         "radioItems": [
           {
             "value": "items",
@@ -366,7 +366,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "RADIO",
         "name": "pinterest_task",
-        "displayName": "What to return",
+        "displayName": "",
         "radioItems": [
           {
             "value": "items",
@@ -399,7 +399,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "RADIO",
         "name": "snap_task",
-        "displayName": "What to return",
+        "displayName": "",
         "radioItems": [
           {
             "value": "value",
@@ -428,7 +428,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "RADIO",
         "name": "reddit_task",
-        "displayName": "What to return",
+        "displayName": "",
         "radioItems": [
           {
             "value": "value",
@@ -458,7 +458,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "RADIO",
         "name": "openai_task",
-        "displayName": "What to return",
+        "displayName": "",
         "radioItems": [
           {
             "value": "contents",
@@ -522,12 +522,12 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "RADIO",
         "name": "generic_task",
-        "displayName": "What to return",
+        "displayName": "",
         "radioItems": [
           {
             "value": "items",
             "displayValue": "items [ { } ]",
-            "help": "Returns the Input Array items with all their keys, with the Product ID/SKU Key replaced by the rebuilt Product ID."
+            "help": "Returns the Input Array items with all their keys, with the Product ID Key replaced by the rebuilt Product ID."
           },
           {
             "value": "ids",
@@ -550,15 +550,15 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "arrayGroup",
-    "displayName": "Input Array",
-    "groupStyle": "ZIPPY_OPEN",
+    "displayName": "Input Array of Objects",
+    "groupStyle": "NO_ZIPPY",
     "subParams": [
       {
         "type": "TEXT",
         "name": "orderItems",
-        "displayName": "Array of Objects",
+        "displayName": "Input Array",
         "simpleValueType": true,
-        "help": "Any array of item objects [{}].",
+        "help": "An array of product objects [{}].",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -571,13 +571,14 @@ ___TEMPLATE_PARAMETERS___
     "type": "GROUP",
     "name": "keyGroup",
     "displayName": "Input Array Keys",
-    "groupStyle": "ZIPPY_OPEN",
+    "groupStyle": "NO_ZIPPY",
     "subParams": [
       {
         "type": "TEXT",
         "name": "keyId",
-        "displayName": "Product ID/SKU Key",
+        "displayName": "Product ID Key",
         "simpleValueType": true,
+        "help": "Input Array key of the item\u0027s \u003cstrong\u003eunique identifier\u003c/strong\u003e.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -588,13 +589,13 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "CHECKBOX",
         "name": "useAdditionalKeyId",
-        "checkboxText": "Use an additional Product ID/SKU Key",
+        "checkboxText": "Use an additional Product ID Key",
         "simpleValueType": true,
         "subParams": [
           {
             "type": "TEXT",
             "name": "keyIdAdditional",
-            "displayName": "Additional Product ID/SKU Key",
+            "displayName": "Additional Product ID Key",
             "simpleValueType": true,
             "valueValidators": [
               {
@@ -611,14 +612,14 @@ ___TEMPLATE_PARAMETERS___
             "valueHint": "productId"
           }
         ],
-        "help": "When enabled, the Product ID is read from this key first. If the item has no value there, the Product ID/SKU Key above is used."
+        "help": "When enabled, the Product ID is read from this key first. If the item has no value there, the Product ID Key above is used."
       },
       {
         "type": "CHECKBOX",
         "name": "formatIdInShopifyFormat",
         "checkboxText": "Format Product ID in Shopify Product Feed format",
         "simpleValueType": true,
-        "help": "When enabled, the Product ID is formatted as:\u003cbr/\u003e\u003ci\u003eshopify_{Market Code}_{Product ID/SKU}_{Variant ID}\u003c/i\u003e\u003cbr/\u003e\u003cbr/\u003eThe value is formatted only when both the Product ID/SKU and the Product Variant ID are found. Otherwise, the Product ID/SKU is returned unchanged.\u003cbr/\u003e\u003cbr/\u003eFor multi-market stores or other formats, use the \u003cstrong\u003eItem ID Builder\u003c/strong\u003e section instead.",
+        "help": "When enabled, the Product ID is formatted as:\u003cbr/\u003e\u003ci\u003eshopify_{Market Code}_{Product ID}_{Variant ID}\u003c/i\u003e\u003cbr/\u003e\u003cbr/\u003eThe value is formatted only when both the Product ID and the Product Variant ID are found. Otherwise, the Product ID is returned unchanged.\u003cbr/\u003e\u003cbr/\u003eFor multi-market stores or other formats, use the \u003cstrong\u003eItem ID Builder\u003c/strong\u003e section instead.",
         "subParams": [
           {
             "type": "TEXT",
@@ -673,6 +674,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "keyNm",
         "displayName": "Product Name Key",
         "simpleValueType": true,
+        "help": "Input Array key of the item\u0027s \u003cstrong\u003ename\u003c/strong\u003e.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -692,6 +694,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "keyPr",
         "displayName": "Product Price Key",
         "simpleValueType": true,
+        "help": "Input Array key of the item\u0027s \u003cstrong\u003eunit price\u003c/strong\u003e.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -711,6 +714,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "keyQt",
         "displayName": "Product Quantity Key",
         "simpleValueType": true,
+        "help": "Input Array key of the item\u0027s \u003cstrong\u003equantity\u003c/strong\u003e.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -730,6 +734,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "keyCat",
         "displayName": "Product Category Key",
         "simpleValueType": true,
+        "help": "Input Array key of the item\u0027s \u003cstrong\u003ecategory\u003c/strong\u003e.",
         "enablingConditions": [
           {
             "paramName": "platform",
@@ -759,6 +764,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "keyImg",
         "displayName": "Product Image URL Key",
         "simpleValueType": true,
+        "help": "Input Array key of the item\u0027s \u003cstrong\u003eimage URL\u003c/strong\u003e.",
         "enablingConditions": [
           {
             "paramName": "platform",
@@ -816,8 +822,7 @@ ___TEMPLATE_PARAMETERS___
           }
         ]
       }
-    ],
-    "help": "Input Array keys to read each parameter from."
+    ]
   },
   {
     "type": "GROUP",
@@ -850,7 +855,7 @@ ___TEMPLATE_PARAMETERS___
                 "type": "EQUALS"
               }
             ],
-            "help": "Text with tokens in curly braces. Each \u003ci\u003e{token}\u003c/i\u003e is replaced, in this order, by:\u003cbr/\u003e1. \u003cstrong\u003e{id}\u003c/strong\u003e: the Product ID read with the Product ID/SKU Key (or the Additional Product ID/SKU Key, if enabled).\u003cbr/\u003e2. The Hostname Lookup value, if the token matches its Token Name.\u003cbr/\u003e3. A row with the same name in \u003cstrong\u003ePattern Variables\u003c/strong\u003e.\u003cbr/\u003e4. Otherwise, the item key with the same name, e.g. \u003ci\u003e{item_id}\u003c/i\u003e or \u003ci\u003e{item_variant}\u003c/i\u003e. Nested keys use dots, e.g. \u003ci\u003e{variant.id}\u003c/i\u003e.\u003cbr/\u003e\u003cbr/\u003eText outside curly braces is kept as written. A pattern with no token is ignored, as if a token were missing."
+            "help": "Text with tokens in curly braces. Each \u003ci\u003e{token}\u003c/i\u003e is replaced, in this order, by:\u003cbr/\u003e1. \u003cstrong\u003e{id}\u003c/strong\u003e: the Product ID read with the Product ID Key (or the Additional Product ID Key, if enabled).\u003cbr/\u003e2. The Hostname Lookup value, if the token matches its Token Name.\u003cbr/\u003e3. A row with the same name in \u003cstrong\u003ePattern Variables\u003c/strong\u003e.\u003cbr/\u003e4. Otherwise, the item key with the same name, e.g. \u003ci\u003e{item_id}\u003c/i\u003e or \u003ci\u003e{item_variant}\u003c/i\u003e. Nested keys use dots, e.g. \u003ci\u003e{variant.id}\u003c/i\u003e.\u003cbr/\u003e\u003cbr/\u003eText outside curly braces is kept as written. A pattern with no token is ignored, as if a token were missing."
           },
           {
             "type": "SIMPLE_TABLE",
@@ -1206,11 +1211,12 @@ ___TEMPLATE_PARAMETERS___
     "type": "GROUP",
     "name": "customParamsGroup",
     "displayName": "Additional/Optional Parameters",
-    "groupStyle": "ZIPPY_OPEN",
+    "groupStyle": "ZIPPY_CLOSED",
     "subParams": [
       {
         "type": "SIMPLE_TABLE",
         "name": "customParams",
+        "displayName": "Parameters List",
         "simpleTableColumns": [
           {
             "defaultValue": "",
@@ -1225,7 +1231,7 @@ ___TEMPLATE_PARAMETERS___
             "type": "TEXT"
           }
         ],
-        "newRowButtonText": "Add Custom Parameter",
+        "newRowButtonText": "Add parameter",
         "alwaysInSummary": false,
         "help": "Item keys to add to each output item."
       }
@@ -2076,10 +2082,11 @@ ___NOTES___
  - Add the Generic platform, which returns the input items with the rebuilt Product ID (all other keys kept) or a flat array of rebuilt IDs; Name, Price and Quantity keys are hidden for it.
  - Add the get_url permission (host only), used by the hostname lookup when no Hostname is set.
  - Reword labels and help texts so they read consistently: Platform options use each pixel's or API's official name (e.g. TikTok Pixel / Events API, OpenAI (ChatGPT Ads) Measurement Pixel), checkbox labels drop the trailing question mark and help texts use full sentences.
+ - Align section styles and field labels with the server-side version: Input Array and Input Array Keys are plain sections, Additional/Optional Parameters starts collapsed, "Product ID/SKU Key" becomes "Product ID Key", and each item key field has a help text.
 
 2026-06-15 - Change Notes:
  - Add OpenAI Ads parameters.
- - Add additional source for Product ID/SKU.
+ - Add additional source for Product ID.
  - Add Shopify Product ID Feed format support.
 
 Created on 12/10/2021, 11:11:20
