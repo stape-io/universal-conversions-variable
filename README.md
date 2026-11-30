@@ -78,6 +78,10 @@ A purchase on `https://www.example.fr/checkout` has these items:
 - **Market pushed to the dataLayer**: a Pattern Variables row `market`, Source **Value**, Value `{{DLV - market}}`, instead of the hostname lookup.
 - **Meta catalog matching**: Platform **Meta**, return **content_ids** or **contents**, with the same builder settings.
 
+## Credits
+
+The Item ID Builder was built from an idea by **Viktor Sennton**, Senior Paid Media & Measurement Specialist at AdRelevance, one of the winning ideas of the Stape Relay 2026 GTM Templates Competition.
+
 ## Open Source
 
 The **Universal Conversions Variable for Web GTM** is developed and maintained by [Stape Team](https://stape.io/) under the Apache 2.0 license.
