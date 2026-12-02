@@ -5,6 +5,7 @@ const makeNumber = require('makeNumber');
 const makeString = require('makeString');
 const makeTableMap = require('makeTableMap');
 const getType = require('getType');
+const JSON = require('JSON');
 const Math = require('Math');
 const Object = require('Object');
 const parseUrl = require('parseUrl');
@@ -12,11 +13,12 @@ const parseUrl = require('parseUrl');
 /*==============================================================================
 ==============================================================================*/
 
-const keyId = data.keyId;
-const keyPr = data.keyPr;
-const keyNm = data.keyNm;
-const keyQt = data.keyQt;
-const keyCat = data.keyCat;
+const useGa4Items = data.getGa4Items;
+const keyId = useGa4Items ? 'item_id' : data.keyId;
+const keyPr = useGa4Items ? 'price' : data.keyPr;
+const keyNm = useGa4Items ? 'item_name' : data.keyNm;
+const keyQt = useGa4Items ? 'quantity' : data.keyQt;
+const keyCat = useGa4Items ? 'item_category' : data.keyCat;
 const keyImg = data.keyImg;
 const taxDeductPercent = toFixed2(makeNumber(data.taxDeductPercent));
 const keyDisc = data.keyDiscItemLevel;
@@ -24,11 +26,14 @@ const customParamMap = data.customParams
   ? makeTableMap(data.customParams, 'cusKey', 'cusName')
   : {};
 const keyCatList = data.keyCatList ? data.keyCatList.split(',') : [];
-const inputArray = data.orderItems;
+const ga4Ecommerce = useGa4Items ? getGa4Ecommerce() : undefined;
+const inputArray = useGa4Items ? ga4Ecommerce.items : data.orderItems;
 const idBuilder = data.buildIdFromPattern ? createIdBuilder() : undefined;
 
-if (getType(inputArray) === 'array' && inputArray.length) return runTask();
-else return;
+if (getType(inputArray) !== 'array' || !inputArray.length) return;
+
+const result = runTask();
+return data.jsonOutput ? JSON.stringify(result) : result;
 
 /*==============================================================================
   Vendor related functions
@@ -54,7 +59,9 @@ function runTask() {
     case 'contents':
       return getContents(inputArray, platform);
     case 'ids':
-      return platform === 'microsoft' ? getMicrosoftIds(inputArray) : getContentIds(inputArray);
+      return platform === 'microsoft' || platform === 'tiktok'
+        ? getStringIds(inputArray)
+        : getContentIds(inputArray);
     case 'name':
       return getContentName(inputArray);
     case 'value':
@@ -103,7 +110,7 @@ function getContentIds(arr) {
   return content_ids;
 }
 
-function getMicrosoftIds(arr) {
+function getStringIds(arr) {
   return arr
     .map((item) => getId(item))
     .filter(isValidValue)
@@ -134,9 +141,7 @@ function getValue(arr) {
 
   const platform = data.platform;
   if (platform === 'openai') {
-    const keyCurrency = data.keyCurrency || 'currency';
-    const currency = arr[0][keyCurrency] || copyFromDataLayer(keyCurrency);
-    return convertCurrencyValueToMinorUnit(value, currency);
+    return convertCurrencyValueToMinorUnit(value, getCurrency(arr[0]));
   }
 
   return toFixed2(value);
@@ -168,6 +173,7 @@ function getContents(arr, platform) {
         quantity: qt,
         price: arr[i][keyPr] ? makeNumber(arr[i][keyPr]) : 0
       });
+      addCustomParams(contents[contents.length - 1], arr[i]);
     }
 
     if (platform === 'twitter') {
@@ -188,11 +194,10 @@ function getContents(arr, platform) {
     }
 
     if (platform === 'openai') {
-      const keyCurrency = data.keyCurrency || 'currency';
       const contentType = data.contentTypeOpenAI;
       const id = getId(arr[i]);
       const amount = arr[i][keyPr] ? makeNumber(arr[i][keyPr]) : 0;
-      const currency = arr[i][keyCurrency] || copyFromDataLayer(keyCurrency);
+      const currency = getCurrency(arr[i]);
       contents.push({
         id: id ? makeString(id) : undefined,
         name: arr[i][keyNm] ? makeString(arr[i][keyNm]) : undefined,
@@ -380,6 +385,24 @@ function getItems(arr, platform) {
 /*==============================================================================
   Helpers
 ==============================================================================*/
+
+function addCustomParams(target, item) {
+  for (let prop in customParamMap) {
+    if (customParamMap[prop]) target[customParamMap[prop]] = item[prop];
+  }
+}
+
+function getCurrency(item) {
+  if (useGa4Items) return item.currency || ga4Ecommerce.currency;
+  const keyCurrency = data.keyCurrency || 'currency';
+  return item[keyCurrency] || copyFromDataLayer(keyCurrency);
+}
+
+function getGa4Ecommerce() {
+  const dataLayerVersion = data.ignoreDataLayerMerge === false ? 2 : 1;
+  const ecommerce = copyFromDataLayer('ecommerce', dataLayerVersion);
+  return getType(ecommerce) === 'object' ? ecommerce : {};
+}
 
 function isValidValue(value) {
   const valueType = getType(value);
