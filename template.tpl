@@ -318,6 +318,10 @@ ___TEMPLATE_PARAMETERS___
             "value": "numitems",
             "displayValue": "num_items",
             "subParams": []
+          },
+          {
+            "value": "ids",
+            "displayValue": "content_ids [ ]"
           }
         ],
         "simpleValueType": true,
@@ -573,6 +577,37 @@ ___TEMPLATE_PARAMETERS___
           {
             "type": "NON_EMPTY"
           }
+        ],
+        "enablingConditions": [
+          {
+            "paramName": "getGa4Items",
+            "paramValue": true,
+            "type": "NOT_EQUALS"
+          }
+        ]
+      },
+      {
+        "type": "CHECKBOX",
+        "name": "getGa4Items",
+        "checkboxText": "Use GA4 ecommerce items from the Data Layer",
+        "simpleValueType": true,
+        "help": "Reads the products from \u003ci\u003eecommerce.items\u003c/i\u003e in the Data Layer instead of the Input Array, with the standard GA4 item keys.",
+        "subParams": [
+          {
+            "type": "CHECKBOX",
+            "name": "ignoreDataLayerMerge",
+            "checkboxText": "Ignore recursive merges (Data Layer Version 1)",
+            "simpleValueType": true,
+            "defaultValue": true,
+            "help": "When on, the variable reads \u003ci\u003eecommerce\u003c/i\u003e as set by the latest Data Layer push that included it (Data Layer Version 1), so items from earlier pushes are never mixed in.\u003cbr\u003e\u003cbr\u003eWhen off, it reads the merged Data Layer (Version 2), like a Data Layer Variable does by default. In that case, if the site does not push \u003ci\u003e{ecommerce: null}\u003c/i\u003e before each ecommerce event, items from an earlier event can be mixed into the current one.",
+            "enablingConditions": [
+              {
+                "paramName": "getGa4Items",
+                "paramValue": true,
+                "type": "EQUALS"
+              }
+            ]
+          }
         ]
       }
     ]
@@ -584,190 +619,667 @@ ___TEMPLATE_PARAMETERS___
     "groupStyle": "NO_ZIPPY",
     "subParams": [
       {
-        "type": "TEXT",
-        "name": "keyId",
-        "displayName": "Product ID Key",
-        "simpleValueType": true,
-        "help": "Input Array key of the item\u0027s \u003cstrong\u003eunique identifier\u003c/strong\u003e.",
-        "valueValidators": [
+        "type": "LABEL",
+        "name": "ga4KeysNote",
+        "displayName": "GA4 item keys from the Data Layer are used automatically: item_id, item_name, price, quantity and item_category.",
+        "enablingConditions": [
           {
-            "type": "NON_EMPTY"
+            "paramName": "getGa4Items",
+            "paramValue": true,
+            "type": "EQUALS"
           }
-        ],
-        "valueHint": "item_id"
+        ]
       },
       {
-        "type": "CHECKBOX",
-        "name": "useAdditionalKeyId",
-        "checkboxText": "Use an additional Product ID Key",
-        "simpleValueType": true,
+        "type": "GROUP",
+        "name": "keyIdGroup",
+        "groupStyle": "NO_ZIPPY",
         "subParams": [
           {
             "type": "TEXT",
-            "name": "keyIdAdditional",
-            "displayName": "Additional Product ID Key",
+            "name": "keyId",
+            "displayName": "Product ID Key",
             "simpleValueType": true,
+            "help": "Input Array key of the item\u0027s \u003cstrong\u003eunique identifier\u003c/strong\u003e.",
             "valueValidators": [
               {
                 "type": "NON_EMPTY"
               }
             ],
+            "valueHint": "item_id",
             "enablingConditions": [
               {
-                "paramName": "useAdditionalKeyId",
+                "paramName": "getGa4Items",
                 "paramValue": true,
-                "type": "EQUALS"
+                "type": "NOT_EQUALS"
               }
-            ],
-            "valueHint": "productId"
-          }
-        ],
-        "help": "When enabled, the Product ID is read from this key first. If the item has no value there, the Product ID Key above is used."
-      },
-      {
-        "type": "CHECKBOX",
-        "name": "formatIdInShopifyFormat",
-        "checkboxText": "Format Product ID in Shopify Product Feed format",
-        "simpleValueType": true,
-        "help": "When enabled, the Product ID is formatted as:\u003cbr/\u003e\u003ci\u003eshopify_{Market Code}_{Product ID}_{Variant ID}\u003c/i\u003e\u003cbr/\u003e\u003cbr/\u003eThe value is formatted only when both the Product ID and the Product Variant ID are found. Otherwise, the Product ID is returned unchanged.\u003cbr/\u003e\u003cbr/\u003eFor multi-market stores or other formats, use the \u003cstrong\u003eItem ID Builder\u003c/strong\u003e section instead.",
-        "subParams": [
-          {
-            "type": "TEXT",
-            "name": "shopifyKeyVariant",
-            "displayName": "Product Variant ID Key",
-            "simpleValueType": true,
-            "valueValidators": [
-              {
-                "type": "NON_EMPTY"
-              }
-            ],
-            "enablingConditions": [
-              {
-                "paramName": "formatIdInShopifyFormat",
-                "paramValue": true,
-                "type": "EQUALS"
-              }
-            ],
-            "valueHint": "variant_id"
+            ]
           },
           {
-            "type": "TEXT",
-            "name": "shopifyMarketCode",
-            "displayName": "Shopify Market Code",
+            "type": "CHECKBOX",
+            "name": "useAdditionalKeyId",
+            "checkboxText": "Use an additional Product ID Key",
             "simpleValueType": true,
-            "valueHint": "US",
-            "help": "ISO country code of the Shopify market, e.g. BR, GB or US. Use ZZ if your feed comes from the new Merchant API.",
-            "enablingConditions": [
+            "subParams": [
               {
-                "paramName": "formatIdInShopifyFormat",
-                "paramValue": true,
-                "type": "EQUALS"
+                "type": "TEXT",
+                "name": "keyIdAdditional",
+                "displayName": "Additional Product ID Key",
+                "simpleValueType": true,
+                "valueValidators": [
+                  {
+                    "type": "NON_EMPTY"
+                  }
+                ],
+                "enablingConditions": [
+                  {
+                    "paramName": "useAdditionalKeyId",
+                    "paramValue": true,
+                    "type": "EQUALS"
+                  }
+                ],
+                "valueHint": "productId"
               }
             ],
-            "valueValidators": [
+            "help": "When enabled, the Product ID is read from this key first. If the item has no value there, the Product ID Key above is used."
+          },
+          {
+            "type": "CHECKBOX",
+            "name": "formatIdInShopifyFormat",
+            "checkboxText": "Format Product ID in Shopify Product Feed format",
+            "simpleValueType": true,
+            "help": "When enabled, the Product ID is formatted as:\u003cbr/\u003e\u003ci\u003eshopify_{Market Code}_{Product ID}_{Variant ID}\u003c/i\u003e\u003cbr/\u003e\u003cbr/\u003eThe value is formatted only when both the Product ID and the Product Variant ID are found. Otherwise, the Product ID is returned unchanged.\u003cbr/\u003e\u003cbr/\u003eFor multi-market stores or other formats, use the \u003cstrong\u003eItem ID Builder\u003c/strong\u003e section instead.",
+            "subParams": [
               {
-                "type": "NON_EMPTY"
+                "type": "TEXT",
+                "name": "shopifyKeyVariant",
+                "displayName": "Product Variant ID Key",
+                "simpleValueType": true,
+                "valueValidators": [
+                  {
+                    "type": "NON_EMPTY"
+                  }
+                ],
+                "enablingConditions": [
+                  {
+                    "paramName": "formatIdInShopifyFormat",
+                    "paramValue": true,
+                    "type": "EQUALS"
+                  }
+                ],
+                "valueHint": "variant_id"
+              },
+              {
+                "type": "TEXT",
+                "name": "shopifyMarketCode",
+                "displayName": "Shopify Market Code",
+                "simpleValueType": true,
+                "valueHint": "US",
+                "help": "ISO country code of the Shopify market, e.g. BR, GB or US. Use ZZ if your feed comes from the new Merchant API.",
+                "enablingConditions": [
+                  {
+                    "paramName": "formatIdInShopifyFormat",
+                    "paramValue": true,
+                    "type": "EQUALS"
+                  }
+                ],
+                "valueValidators": [
+                  {
+                    "type": "NON_EMPTY"
+                  }
+                ]
+              }
+            ],
+            "enablingConditions": [
+              {
+                "paramName": "buildIdFromPattern",
+                "paramValue": true,
+                "type": "NOT_EQUALS"
               }
             ]
           }
         ],
         "enablingConditions": [
           {
-            "paramName": "buildIdFromPattern",
+            "paramName": "meta_task",
+            "paramValue": "contents",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "meta_task",
+            "paramValue": "ids",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "ga4_task",
+            "paramValue": "items",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "ga4_task",
+            "paramValue": "ids",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "rakuten_task",
+            "paramValue": "items",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "gAdsOff_task",
+            "paramValue": "items",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "klaviyo_task",
+            "paramValue": "item",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "klaviyo_task",
+            "paramValue": "items",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "microsoft_task",
+            "paramValue": "items",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "microsoft_task",
+            "paramValue": "ids",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "tiktok_task",
+            "paramValue": "contents",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "tiktok_task",
+            "paramValue": "ids",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "twitter_task",
+            "paramValue": "contents",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "criteo_task",
+            "paramValue": "items",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "pinterest_task",
+            "paramValue": "items",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "pinterest_task",
+            "paramValue": "ids",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "snap_task",
+            "paramValue": "ids",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "reddit_task",
+            "paramValue": "items",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "openai_task",
+            "paramValue": "contents",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "generic_task",
+            "paramValue": "items",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "generic_task",
+            "paramValue": "ids",
+            "type": "EQUALS"
+          }
+        ]
+      },
+      {
+        "type": "GROUP",
+        "name": "customKeysGroup",
+        "groupStyle": "NO_ZIPPY",
+        "subParams": [
+          {
+            "type": "TEXT",
+            "name": "keyNm",
+            "displayName": "Product Name Key",
+            "simpleValueType": true,
+            "help": "Input Array key of the item\u0027s \u003cstrong\u003ename\u003c/strong\u003e.",
+            "valueValidators": [
+              {
+                "type": "NON_EMPTY"
+              }
+            ],
+            "valueHint": "item_name",
+            "enablingConditions": [
+              {
+                "paramName": "meta_task",
+                "paramValue": "name",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "ga4_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "rakuten_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "klaviyo_task",
+                "paramValue": "item",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "klaviyo_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "microsoft_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "tiktok_task",
+                "paramValue": "contents",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "tiktok_task",
+                "paramValue": "name",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "twitter_task",
+                "paramValue": "contents",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "pinterest_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "reddit_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "openai_task",
+                "paramValue": "contents",
+                "type": "EQUALS"
+              }
+            ]
+          },
+          {
+            "type": "TEXT",
+            "name": "keyPr",
+            "displayName": "Product Price Key",
+            "simpleValueType": true,
+            "help": "Input Array key of the item\u0027s \u003cstrong\u003eunit price\u003c/strong\u003e.",
+            "valueValidators": [
+              {
+                "type": "NON_EMPTY"
+              }
+            ],
+            "valueHint": "price",
+            "enablingConditions": [
+              {
+                "paramName": "meta_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "meta_task",
+                "paramValue": "contents",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "ga4_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "ga4_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "gAdsOff_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "gAdsOff_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "klaviyo_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "klaviyo_task",
+                "paramValue": "item",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "klaviyo_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "microsoft_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "microsoft_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "tiktok_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "tiktok_task",
+                "paramValue": "contents",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "twitter_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "twitter_task",
+                "paramValue": "contents",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "pinterest_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "pinterest_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "pinterest_task",
+                "paramValue": "contents",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "snap_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "reddit_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "openai_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "openai_task",
+                "paramValue": "contents",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "rakuten_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "criteo_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              }
+            ]
+          },
+          {
+            "type": "TEXT",
+            "name": "keyQt",
+            "displayName": "Product Quantity Key",
+            "simpleValueType": true,
+            "help": "Input Array key of the item\u0027s \u003cstrong\u003equantity\u003c/strong\u003e.",
+            "valueValidators": [
+              {
+                "type": "NON_EMPTY"
+              }
+            ],
+            "valueHint": "quantity",
+            "enablingConditions": [
+              {
+                "paramName": "meta_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "meta_task",
+                "paramValue": "contents",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "meta_task",
+                "paramValue": "numitems",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "ga4_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "ga4_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "gAdsOff_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "gAdsOff_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "klaviyo_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "klaviyo_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "microsoft_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "microsoft_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "tiktok_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "tiktok_task",
+                "paramValue": "contents",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "tiktok_task",
+                "paramValue": "numitems",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "twitter_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "twitter_task",
+                "paramValue": "contents",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "pinterest_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "pinterest_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "pinterest_task",
+                "paramValue": "contents",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "snap_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "snap_task",
+                "paramValue": "numitems",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "reddit_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "reddit_task",
+                "paramValue": "numitems",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "openai_task",
+                "paramValue": "value",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "openai_task",
+                "paramValue": "contents",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "rakuten_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "criteo_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              }
+            ]
+          },
+          {
+            "type": "TEXT",
+            "name": "keyCat",
+            "displayName": "Product Category Key",
+            "simpleValueType": true,
+            "help": "Input Array key of the item\u0027s \u003cstrong\u003ecategory\u003c/strong\u003e.",
+            "enablingConditions": [
+              {
+                "paramName": "ga4_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "klaviyo_task",
+                "paramValue": "item",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "klaviyo_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "tiktok_task",
+                "paramValue": "contents",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "twitter_task",
+                "paramValue": "contents",
+                "type": "EQUALS"
+              },
+              {
+                "paramName": "reddit_task",
+                "paramValue": "items",
+                "type": "EQUALS"
+              }
+            ],
+            "valueHint": "category"
+          },
+          {
+            "type": "TEXT",
+            "name": "keyCurrency",
+            "displayName": "Currency Key",
+            "simpleValueType": true,
+            "enablingConditions": [
+              {
+                "paramName": "platform",
+                "paramValue": "openai",
+                "type": "EQUALS"
+              }
+            ],
+            "help": "Key of the currency. It is read from the item and, if not found there, from the dataLayer.",
+            "valueValidators": [
+              {
+                "type": "NON_EMPTY"
+              }
+            ],
+            "valueHint": "currency"
+          }
+        ],
+        "enablingConditions": [
+          {
+            "paramName": "getGa4Items",
             "paramValue": true,
             "type": "NOT_EQUALS"
           }
         ]
-      },
-      {
-        "type": "TEXT",
-        "name": "keyNm",
-        "displayName": "Product Name Key",
-        "simpleValueType": true,
-        "help": "Input Array key of the item\u0027s \u003cstrong\u003ename\u003c/strong\u003e.",
-        "valueValidators": [
-          {
-            "type": "NON_EMPTY"
-          }
-        ],
-        "valueHint": "item_name",
-        "enablingConditions": [
-          {
-            "paramName": "platform",
-            "paramValue": "generic",
-            "type": "NOT_EQUALS"
-          }
-        ]
-      },
-      {
-        "type": "TEXT",
-        "name": "keyPr",
-        "displayName": "Product Price Key",
-        "simpleValueType": true,
-        "help": "Input Array key of the item\u0027s \u003cstrong\u003eunit price\u003c/strong\u003e.",
-        "valueValidators": [
-          {
-            "type": "NON_EMPTY"
-          }
-        ],
-        "valueHint": "price",
-        "enablingConditions": [
-          {
-            "paramName": "platform",
-            "paramValue": "generic",
-            "type": "NOT_EQUALS"
-          }
-        ]
-      },
-      {
-        "type": "TEXT",
-        "name": "keyQt",
-        "displayName": "Product Quantity Key",
-        "simpleValueType": true,
-        "help": "Input Array key of the item\u0027s \u003cstrong\u003equantity\u003c/strong\u003e.",
-        "valueValidators": [
-          {
-            "type": "NON_EMPTY"
-          }
-        ],
-        "valueHint": "quantity",
-        "enablingConditions": [
-          {
-            "paramName": "platform",
-            "paramValue": "generic",
-            "type": "NOT_EQUALS"
-          }
-        ]
-      },
-      {
-        "type": "TEXT",
-        "name": "keyCat",
-        "displayName": "Product Category Key",
-        "simpleValueType": true,
-        "help": "Input Array key of the item\u0027s \u003cstrong\u003ecategory\u003c/strong\u003e.",
-        "enablingConditions": [
-          {
-            "paramName": "platform",
-            "paramValue": "ga4",
-            "type": "EQUALS"
-          },
-          {
-            "paramName": "platform",
-            "paramValue": "klaviyo",
-            "type": "EQUALS"
-          },
-          {
-            "paramName": "platform",
-            "paramValue": "twitter",
-            "type": "EQUALS"
-          },
-          {
-            "paramName": "platform",
-            "paramValue": "reddit",
-            "type": "EQUALS"
-          }
-        ],
-        "valueHint": "category"
       },
       {
         "type": "TEXT",
@@ -777,32 +1289,17 @@ ___TEMPLATE_PARAMETERS___
         "help": "Input Array key of the item\u0027s \u003cstrong\u003eimage URL\u003c/strong\u003e.",
         "enablingConditions": [
           {
-            "paramName": "platform",
-            "paramValue": "klaviyo",
+            "paramName": "klaviyo_task",
+            "paramValue": "item",
+            "type": "EQUALS"
+          },
+          {
+            "paramName": "klaviyo_task",
+            "paramValue": "items",
             "type": "EQUALS"
           }
         ],
         "valueHint": "image_url"
-      },
-      {
-        "type": "TEXT",
-        "name": "keyCurrency",
-        "displayName": "Currency Key",
-        "simpleValueType": true,
-        "enablingConditions": [
-          {
-            "paramName": "platform",
-            "paramValue": "openai",
-            "type": "EQUALS"
-          }
-        ],
-        "help": "Key of the currency. It is read from the item and, if not found there, from the dataLayer.",
-        "valueValidators": [
-          {
-            "type": "NON_EMPTY"
-          }
-        ],
-        "valueHint": "currency"
       },
       {
         "type": "CHECKBOX",
@@ -1081,6 +1578,113 @@ ___TEMPLATE_PARAMETERS___
           }
         ]
       }
+    ],
+    "enablingConditions": [
+      {
+        "paramName": "meta_task",
+        "paramValue": "contents",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "meta_task",
+        "paramValue": "ids",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "ga4_task",
+        "paramValue": "items",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "ga4_task",
+        "paramValue": "ids",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "rakuten_task",
+        "paramValue": "items",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "gAdsOff_task",
+        "paramValue": "items",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "klaviyo_task",
+        "paramValue": "item",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "klaviyo_task",
+        "paramValue": "items",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "microsoft_task",
+        "paramValue": "items",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "microsoft_task",
+        "paramValue": "ids",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "tiktok_task",
+        "paramValue": "contents",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "tiktok_task",
+        "paramValue": "ids",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "twitter_task",
+        "paramValue": "contents",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "criteo_task",
+        "paramValue": "items",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "pinterest_task",
+        "paramValue": "items",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "pinterest_task",
+        "paramValue": "ids",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "snap_task",
+        "paramValue": "ids",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "reddit_task",
+        "paramValue": "items",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "openai_task",
+        "paramValue": "contents",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "generic_task",
+        "paramValue": "items",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "generic_task",
+        "paramValue": "ids",
+        "type": "EQUALS"
+      }
     ]
   },
   {
@@ -1248,24 +1852,44 @@ ___TEMPLATE_PARAMETERS___
     ],
     "enablingConditions": [
       {
-        "paramName": "platform",
-        "paramValue": "microsoft",
+        "paramName": "ga4_task",
+        "paramValue": "items",
         "type": "EQUALS"
       },
       {
-        "paramName": "platform",
-        "paramValue": "ga4",
+        "paramName": "klaviyo_task",
+        "paramValue": "items",
         "type": "EQUALS"
       },
       {
-        "paramName": "platform",
-        "paramValue": "klaviyo",
+        "paramName": "microsoft_task",
+        "paramValue": "items",
         "type": "EQUALS"
       },
       {
-        "paramName": "platform",
-        "paramValue": "rakuten",
+        "paramName": "tiktok_task",
+        "paramValue": "contents",
         "type": "EQUALS"
+      },
+      {
+        "paramName": "rakuten_task",
+        "paramValue": "items",
+        "type": "EQUALS"
+      }
+    ]
+  },
+  {
+    "type": "GROUP",
+    "name": "outputGroup",
+    "displayName": "Output Formatting Options",
+    "groupStyle": "ZIPPY_CLOSED",
+    "subParams": [
+      {
+        "type": "CHECKBOX",
+        "name": "jsonOutput",
+        "checkboxText": "Return stringified JSON",
+        "simpleValueType": true,
+        "help": "Returns the output as a JSON string (\u003cstrong\u003eJSON.stringify\u003c/strong\u003e)."
       }
     ]
   }
@@ -1281,6 +1905,7 @@ const makeNumber = require('makeNumber');
 const makeString = require('makeString');
 const makeTableMap = require('makeTableMap');
 const getType = require('getType');
+const JSON = require('JSON');
 const Math = require('Math');
 const Object = require('Object');
 const parseUrl = require('parseUrl');
@@ -1288,11 +1913,12 @@ const parseUrl = require('parseUrl');
 /*==============================================================================
 ==============================================================================*/
 
-const keyId = data.keyId;
-const keyPr = data.keyPr;
-const keyNm = data.keyNm;
-const keyQt = data.keyQt;
-const keyCat = data.keyCat;
+const useGa4Items = data.getGa4Items;
+const keyId = useGa4Items ? 'item_id' : data.keyId;
+const keyPr = useGa4Items ? 'price' : data.keyPr;
+const keyNm = useGa4Items ? 'item_name' : data.keyNm;
+const keyQt = useGa4Items ? 'quantity' : data.keyQt;
+const keyCat = useGa4Items ? 'item_category' : data.keyCat;
 const keyImg = data.keyImg;
 const taxDeductPercent = toFixed2(makeNumber(data.taxDeductPercent));
 const keyDisc = data.keyDiscItemLevel;
@@ -1300,11 +1926,14 @@ const customParamMap = data.customParams
   ? makeTableMap(data.customParams, 'cusKey', 'cusName')
   : {};
 const keyCatList = data.keyCatList ? data.keyCatList.split(',') : [];
-const inputArray = data.orderItems;
+const ga4Ecommerce = useGa4Items ? getGa4Ecommerce() : undefined;
+const inputArray = useGa4Items ? ga4Ecommerce.items : data.orderItems;
 const idBuilder = data.buildIdFromPattern ? createIdBuilder() : undefined;
 
-if (getType(inputArray) === 'array' && inputArray.length) return runTask();
-else return;
+if (getType(inputArray) !== 'array' || !inputArray.length) return;
+
+const result = runTask();
+return data.jsonOutput ? JSON.stringify(result) : result;
 
 /*==============================================================================
   Vendor related functions
@@ -1330,7 +1959,9 @@ function runTask() {
     case 'contents':
       return getContents(inputArray, platform);
     case 'ids':
-      return platform === 'microsoft' ? getMicrosoftIds(inputArray) : getContentIds(inputArray);
+      return platform === 'microsoft' || platform === 'tiktok'
+        ? getStringIds(inputArray)
+        : getContentIds(inputArray);
     case 'name':
       return getContentName(inputArray);
     case 'value':
@@ -1379,7 +2010,7 @@ function getContentIds(arr) {
   return content_ids;
 }
 
-function getMicrosoftIds(arr) {
+function getStringIds(arr) {
   return arr
     .map((item) => getId(item))
     .filter(isValidValue)
@@ -1410,9 +2041,7 @@ function getValue(arr) {
 
   const platform = data.platform;
   if (platform === 'openai') {
-    const keyCurrency = data.keyCurrency || 'currency';
-    const currency = arr[0][keyCurrency] || copyFromDataLayer(keyCurrency);
-    return convertCurrencyValueToMinorUnit(value, currency);
+    return convertCurrencyValueToMinorUnit(value, getCurrency(arr[0]));
   }
 
   return toFixed2(value);
@@ -1444,6 +2073,7 @@ function getContents(arr, platform) {
         quantity: qt,
         price: arr[i][keyPr] ? makeNumber(arr[i][keyPr]) : 0
       });
+      addCustomParams(contents[contents.length - 1], arr[i]);
     }
 
     if (platform === 'twitter') {
@@ -1464,11 +2094,10 @@ function getContents(arr, platform) {
     }
 
     if (platform === 'openai') {
-      const keyCurrency = data.keyCurrency || 'currency';
       const contentType = data.contentTypeOpenAI;
       const id = getId(arr[i]);
       const amount = arr[i][keyPr] ? makeNumber(arr[i][keyPr]) : 0;
-      const currency = arr[i][keyCurrency] || copyFromDataLayer(keyCurrency);
+      const currency = getCurrency(arr[i]);
       contents.push({
         id: id ? makeString(id) : undefined,
         name: arr[i][keyNm] ? makeString(arr[i][keyNm]) : undefined,
@@ -1656,6 +2285,24 @@ function getItems(arr, platform) {
 /*==============================================================================
   Helpers
 ==============================================================================*/
+
+function addCustomParams(target, item) {
+  for (let prop in customParamMap) {
+    if (customParamMap[prop]) target[customParamMap[prop]] = item[prop];
+  }
+}
+
+function getCurrency(item) {
+  if (useGa4Items) return item.currency || ga4Ecommerce.currency;
+  const keyCurrency = data.keyCurrency || 'currency';
+  return item[keyCurrency] || copyFromDataLayer(keyCurrency);
+}
+
+function getGa4Ecommerce() {
+  const dataLayerVersion = data.ignoreDataLayerMerge === false ? 2 : 1;
+  const ecommerce = copyFromDataLayer('ecommerce', dataLayerVersion);
+  return getType(ecommerce) === 'object' ? ecommerce : {};
+}
 
 function isValidValue(value) {
   const valueType = getType(value);
@@ -2149,6 +2796,163 @@ scenarios:
       { id: undefined, name: undefined, price: undefined, quantity: 1 }
     ]);
     assertThat(ids).isEqualTo([]);
+- name: '[GA4 Data Layer] items come from the Data Layer with the GA4 keys'
+  code: |-
+    mock('copyFromDataLayer', (key) =>
+      key === 'ecommerce'
+        ? {
+            items: [
+              { item_id: 'A1', item_name: 'Shirt', price: '10.5', quantity: '2', item_category: 'Tops' }
+            ]
+          }
+        : undefined
+    );
+    const mockData = { platform: 'ga4', ga4_task: 'items', getGa4Items: true, orderItems: [{ sku: 'X' }] };
+
+    assertThat(runCode(mockData)).isEqualTo([
+      { item_id: 'A1', item_name: 'Shirt', quantity: 2, price: '10.5', item_category: 'Tops' }
+    ]);
+
+    mock('copyFromDataLayer', () => undefined);
+    assertThat(runCode(mockData)).isUndefined();
+- name: '[GA4 Data Layer] value uses price and quantity, OpenAI reads the Data Layer currency'
+  code: |-
+    mock('copyFromDataLayer', (key) =>
+      key === 'ecommerce'
+        ? { currency: 'JPY', items: [{ item_id: 'A1', price: 10, quantity: 2 }] }
+        : undefined
+    );
+
+    assertThat(runCode({ platform: 'meta', meta_task: 'value', getGa4Items: true })).isEqualTo(20);
+    assertThat(runCode({ platform: 'openai', openai_task: 'value', getGa4Items: true })).isEqualTo(20);
+- name: '[TikTok] content_ids returns string IDs and skips missing ones'
+  code: |-
+    const mockData = createMockData({
+      generic_task: undefined,
+      platform: 'tiktok',
+      tiktok_task: 'ids',
+      buildIdFromPattern: false,
+      orderItems: [{ item_id: 123 }, { item_name: 'No ID' }, { item_id: 'B2' }]
+    });
+
+    assertThat(runCode(mockData)).isEqualTo(['123', 'B2']);
+- name: '[TikTok] contents include the optional parameters'
+  code: |-
+    const mockData = createMockData({
+      generic_task: undefined,
+      platform: 'tiktok',
+      tiktok_task: 'contents',
+      contentType: 'product',
+      buildIdFromPattern: false,
+      orderItems: [{ item_id: 'A1', price: 5, item_brand: 'Acme' }],
+      customParams: [{ cusKey: 'item_brand', cusName: 'brand' }]
+    });
+
+    assertThat(runCode(mockData)).isEqualTo([
+      {
+        content_id: 'A1',
+        content_type: 'product',
+        content_category: undefined,
+        content_name: undefined,
+        quantity: 1,
+        price: 5,
+        brand: 'Acme'
+      }
+    ]);
+- name: '[Keys] each output works with only the keys shown for it'
+  code: |-
+    const items = [{ id: 'A1', price: '10', qty: '2', title: 'Shirt' }];
+    const run = (overrides) => runCode(assign({ orderItems: items }, overrides));
+
+    assertThat(run({ platform: 'meta', meta_task: 'ids', keyId: 'id' })).isEqualTo(['A1']);
+    assertThat(run({ platform: 'meta', meta_task: 'name', keyNm: 'title' })).isEqualTo('Shirt');
+    assertThat(run({ platform: 'meta', meta_task: 'value', keyPr: 'price', keyQt: 'qty' })).isEqualTo(
+      20
+    );
+    assertThat(run({ platform: 'tiktok', tiktok_task: 'numitems', keyQt: 'qty' })).isEqualTo(2);
+- name: '[Output] Return stringified JSON'
+  code: |-
+    assertThat(runCode(createMockData({ jsonOutput: true }))).isEqualTo(
+      '["shopify_SE_8123456789_44556677"]'
+    );
+- name: '[OpenAI] value and contents use the Currency Key, then the Data Layer'
+  code: |-
+    mock('copyFromDataLayer', (key) => (key === 'cur' ? 'KWD' : undefined));
+    const items = [
+      { id: 'B2', title: 'Cap', price: '4.5' },
+      { id: 'A1', title: 'Shirt', price: '10', qty: '2', cur: 'JPY' }
+    ];
+    const run = (overrides) =>
+      runCode(
+        assign(
+          {
+            platform: 'openai',
+            orderItems: items,
+            keyId: 'id',
+            keyNm: 'title',
+            keyPr: 'price',
+            keyQt: 'qty',
+            keyCurrency: 'cur',
+            contentTypeOpenAI: 'product'
+          },
+          overrides
+        )
+      );
+
+    assertThat(run({ openai_task: 'value' })).isEqualTo(24500);
+    assertThat(run({ openai_task: 'contents' })).isEqualTo([
+      { id: 'B2', name: 'Cap', quantity: 1, amount: 4500, content_type: 'product', currency: 'KWD' },
+      { id: 'A1', name: 'Shirt', quantity: 2, amount: 10, content_type: 'product', currency: 'JPY' }
+    ]);
+
+    mock('copyFromDataLayer', (key) => (key === 'currency' ? 'usd' : undefined));
+    assertThat(
+      run({ openai_task: 'value', keyCurrency: undefined, orderItems: [{ price: '1.5', qty: 3 }] })
+    ).isEqualTo(450);
+- name: '[GA4 Data Layer] ignores recursive merges by default (Data Layer Version 1)'
+  code: |-
+    const lastPush = { currency: 'JPY', items: [{ item_id: 'A1', price: 10 }] };
+    const merged = {
+      currency: 'JPY',
+      items: [{ item_id: 'A1', price: 10 }, { item_id: 'OLD', price: 5 }]
+    };
+    mock('copyFromDataLayer', (key, version) => {
+      if (key !== 'ecommerce') return undefined;
+      return version === 1 ? lastPush : merged;
+    });
+
+    assertThat(runCode({ platform: 'ga4', ga4_task: 'ids', getGa4Items: true })).isEqualTo(['A1']);
+    assertThat(
+      runCode({ platform: 'ga4', ga4_task: 'ids', getGa4Items: true, ignoreDataLayerMerge: true })
+    ).isEqualTo(['A1']);
+    assertThat(runCode({ platform: 'openai', openai_task: 'value', getGa4Items: true })).isEqualTo(10);
+- name: '[GA4 Data Layer] reads the merged Data Layer (Version 2) when the checkbox is off'
+  code: |-
+    const lastPush = { currency: 'JPY', items: [{ item_id: 'A1', price: 10 }] };
+    const merged = {
+      currency: 'JPY',
+      items: [{ item_id: 'A1', price: 10 }, { item_id: 'OLD', price: 5 }]
+    };
+    mock('copyFromDataLayer', (key, version) => {
+      if (key !== 'ecommerce') return undefined;
+      return version === 1 ? lastPush : merged;
+    });
+    const mockData = { getGa4Items: true, ignoreDataLayerMerge: false };
+
+    assertThat(runCode(assign({ platform: 'ga4', ga4_task: 'ids' }, mockData))).isEqualTo([
+      'A1',
+      'OLD'
+    ]);
+    assertThat(runCode(assign({ platform: 'openai', openai_task: 'value' }, mockData))).isEqualTo(15);
+- name: '[GA4 Data Layer] returns undefined when the ecommerce object is cleared or has no items'
+  code: |-
+    const mockData = { platform: 'ga4', ga4_task: 'ids', getGa4Items: true };
+
+    mock('copyFromDataLayer', () => null);
+    assertThat(runCode(mockData)).isUndefined();
+
+    mock('copyFromDataLayer', (key) => (key === 'ecommerce' ? { currency: 'EUR' } : undefined));
+    assertThat(runCode(mockData)).isUndefined();
 setup: |-
   const assign = (target, source) => {
     for (let key in source) target[key] = source[key];
@@ -2193,6 +2997,12 @@ setup: |-
 
 
 ___NOTES___
+
+2026-12-02 - Change Notes:
+ - Input Array Keys show only the keys that the selected output reads, as in the server-side version (e.g. Meta content_ids needs only the Product ID Key). The Item ID Builder shows only for outputs with Product IDs, and Additional/Optional Parameters only for the outputs that use them.
+ - Add "Use GA4 ecommerce items from the Data Layer", which reads ecommerce.items with the GA4 item keys. Its "Ignore recursive merges (Data Layer Version 1)" option, on by default, keeps items from earlier ecommerce pushes out.
+ - Add TikTok content_ids (string IDs, items without an ID left out) and Additional/Optional Parameters for TikTok contents.
+ - Add Output Formatting Options to return stringified JSON.
 
 2026-11-30 - Change Notes:
  - Add Microsoft Advertising UET items (id, name, price and quantity) and ecomm_prodid outputs. IDs are strings, and items without an ID are left out of ecomm_prodid. Additional/Optional Parameters work with Microsoft items.
