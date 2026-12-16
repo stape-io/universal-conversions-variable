@@ -22,6 +22,16 @@ It currently supports the following platforms:
 - OpenAI (ChatGPT Ads) Measurement Pixel
 - Generic (returns the items with a rebuilt Product ID, or a flat ID array)
 
+## Microsoft Advertising UET
+
+Pick **Microsoft Advertising UET** as the Platform to fill the Event Parameters of the [Microsoft UET Pixel tag by Stape](https://github.com/stape-io/microsoft-uet-pixel-tag) or of the native UET tag:
+
+- **items [ { } ]**: an array of `{ id, name, price, quantity }`. The `id` and `name` are strings, `price` is a number and `quantity` is an integer (1 when the item has no quantity). Use it for the **Items** parameter.
+- **ecomm_prodid [ ]**: an array of Product IDs as strings (items without an ID are left out), for the **Ecomm Product ID(s)** parameter (dynamic remarketing).
+- **revenue_value / ecomm_totalvalue**: the sum of price × quantity, for the **Revenue Value** and **Ecomm Total Value** parameters.
+
+To send other item keys, such as `brand`, `category` or `variant`, add them in **Additional/Optional Parameters**. The Item ID Builder also applies to the Microsoft outputs.
+
 ## Item ID Builder
 
 The Item ID Builder replaces the Product ID of each item with text built from a pattern, before the variable formats the items for the chosen platform. Every platform output uses the new ID. Use it when the IDs in the ecommerce data differ from the IDs in a product feed, such as the `shopify_<market>_<product>_<variant>` format of Shopify feeds in Google Merchant Center.

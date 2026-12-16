@@ -249,8 +249,18 @@ ___TEMPLATE_PARAMETERS___
         "displayName": "",
         "radioItems": [
           {
+            "value": "items",
+            "displayValue": "items [ { } ]",
+            "help": "Returns the \u003cstrong\u003eitems\u003c/strong\u003e parameter: the id, name, price and quantity of each product. See the \u003ca href\u003d\"https://help.ads.microsoft.com/apex/index/3/en/60123\"\u003eofficial documentation\u003c/a\u003e for details."
+          },
+          {
+            "value": "ids",
+            "displayValue": "ecomm_prodid [ ]",
+            "help": "Returns an array of \u003cstrong\u003eProduct IDs\u003c/strong\u003e for dynamic remarketing."
+          },
+          {
             "value": "value",
-            "displayValue": "revenue_value",
+            "displayValue": "revenue_value / ecomm_totalvalue",
             "help": "Calculated from product prices and quantities, without discounts. Not recommended for purchase events."
           }
         ],
@@ -1239,6 +1249,11 @@ ___TEMPLATE_PARAMETERS___
     "enablingConditions": [
       {
         "paramName": "platform",
+        "paramValue": "microsoft",
+        "type": "EQUALS"
+      },
+      {
+        "paramName": "platform",
         "paramValue": "ga4",
         "type": "EQUALS"
       },
@@ -1315,7 +1330,7 @@ function runTask() {
     case 'contents':
       return getContents(inputArray, platform);
     case 'ids':
-      return getContentIds(inputArray);
+      return platform === 'microsoft' ? getMicrosoftIds(inputArray) : getContentIds(inputArray);
     case 'name':
       return getContentName(inputArray);
     case 'value':
@@ -1362,6 +1377,13 @@ function getContentName(arr) {
 function getContentIds(arr) {
   const content_ids = arr.map((item) => getId(item));
   return content_ids;
+}
+
+function getMicrosoftIds(arr) {
+  return arr
+    .map((item) => getId(item))
+    .filter(isValidValue)
+    .map((id) => makeString(id));
 }
 
 function getItem(arr) {
@@ -1527,6 +1549,26 @@ function getItems(arr, platform) {
       items.push(itemObj);
     }
 
+    if (platform === 'microsoft') {
+      const id = getId(arr[i]);
+      const name = arr[i][keyNm];
+      const price = arr[i][keyPr];
+      let itemObj = {
+        id: isValidValue(id) ? makeString(id) : undefined,
+        name: isValidValue(name) ? makeString(name) : undefined,
+        price: isValidValue(price) ? makeNumber(price) : undefined,
+        quantity: qt
+      };
+
+      for (let prop in customParamMap) {
+        if (customParamMap[prop]) {
+          itemObj[customParamMap[prop]] = arr[i][prop];
+        }
+      }
+
+      items.push(itemObj);
+    }
+
     if (platform === 'gAdsOff') {
       const id = getId(arr[i]);
       items.push({
@@ -1614,6 +1656,12 @@ function getItems(arr, platform) {
 /*==============================================================================
   Helpers
 ==============================================================================*/
+
+function isValidValue(value) {
+  const valueType = getType(value);
+  if (valueType === 'null' || valueType === 'undefined' || value !== value) return false;
+  return value !== '' && value !== 'undefined' && value !== 'null';
+}
 
 function toFixed2(value) {
   if (!value) return value;
@@ -2036,6 +2084,71 @@ scenarios:
     const both = createMockData(assign({ generic_task: undefined }, legacy));
     both.idPattern = 'built_{item_id}';
     assertThat(runCode(both)).isEqualTo(['built_8123456789']);
+- name: '[Microsoft] items are typed and use the rebuilt ID'
+  code: |-
+    const result = runCode(
+      msData({
+        microsoft_task: 'items',
+        orderItems: [
+          {
+            item_id: '8123456789',
+            item_variant: 'gid://shopify/ProductVariant/44556677',
+            item_name: 'Shirt',
+            price: '10.50',
+            quantity: '2'
+          }
+        ]
+      })
+    );
+
+    assertThat(result).isEqualTo([
+      { id: 'shopify_SE_8123456789_44556677', name: 'Shirt', price: 10.5, quantity: 2 }
+    ]);
+- name: '[Microsoft] missing values, numeric IDs and optional parameters'
+  code: |-
+    const result = runCode(
+      msData({
+        microsoft_task: 'items',
+        buildIdFromPattern: false,
+        orderItems: [{ item_id: 123 }, { brand: 'B' }],
+        customParams: [{ cusKey: 'brand', cusName: 'brand' }]
+      })
+    );
+
+    assertThat(result).isEqualTo([
+      { id: '123', name: undefined, price: undefined, quantity: 1, brand: undefined },
+      { id: undefined, name: undefined, price: undefined, quantity: 1, brand: 'B' }
+    ]);
+- name: '[Microsoft] ecomm_prodid and revenue_value'
+  code: |-
+    assertThat(runCode(msData({ microsoft_task: 'ids' }))).isEqualTo([
+      'shopify_SE_8123456789_44556677'
+    ]);
+    assertThat(runCode(msData({ microsoft_task: 'value' }))).isEqualTo(20);
+- name: '[Microsoft] ecomm_prodid returns string IDs and skips missing ones'
+  code: |-
+    const result = runCode(
+      msData({ microsoft_task: 'ids', buildIdFromPattern: false, orderItems: [{ item_id: 123 }, {}] })
+    );
+
+    assertThat(result).isEqualTo(['123']);
+- name: '[Microsoft] null and undefined strings count as missing values'
+  code: |-
+    const items = runCode(
+      msData({
+        microsoft_task: 'items',
+        buildIdFromPattern: false,
+        orderItems: [{ item_id: 'undefined', item_name: 'null', price: 'null' }]
+      })
+    );
+    const ids = runCode(
+      msData({ microsoft_task: 'ids', buildIdFromPattern: false, orderItems: [{ item_id: 'null' }] })
+    );
+
+    assertThat(items).isEqualTo([
+      { id: undefined, name: undefined, price: undefined, quantity: 1 }
+    ]);
+    assertThat(ids).isEqualTo([]);
 setup: |-
   const assign = (target, source) => {
     for (let key in source) target[key] = source[key];
@@ -2073,8 +2186,16 @@ setup: |-
       overrides || {}
     );
 
+  const msData = (overrides) =>
+    createMockData(
+      assign({ generic_task: undefined, platform: 'microsoft', keyNm: 'item_name' }, overrides)
+    );
+
 
 ___NOTES___
+
+2026-11-30 - Change Notes:
+ - Add Microsoft Advertising UET items (id, name, price and quantity) and ecomm_prodid outputs. IDs are strings, and items without an ID are left out of ecomm_prodid. Additional/Optional Parameters work with Microsoft items.
 
 2026-11-27 - Change Notes:
  - Add the Item ID Builder: rebuilds the Product ID from a pattern whose tokens come from item keys, Pattern Variables (text or GTM variables) or a hostname lookup table, so IDs match Merchant Center, Meta and TikTok catalogs (e.g. Shopify multi-market feeds).

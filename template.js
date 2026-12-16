@@ -54,7 +54,7 @@ function runTask() {
     case 'contents':
       return getContents(inputArray, platform);
     case 'ids':
-      return getContentIds(inputArray);
+      return platform === 'microsoft' ? getMicrosoftIds(inputArray) : getContentIds(inputArray);
     case 'name':
       return getContentName(inputArray);
     case 'value':
@@ -101,6 +101,13 @@ function getContentName(arr) {
 function getContentIds(arr) {
   const content_ids = arr.map((item) => getId(item));
   return content_ids;
+}
+
+function getMicrosoftIds(arr) {
+  return arr
+    .map((item) => getId(item))
+    .filter(isValidValue)
+    .map((id) => makeString(id));
 }
 
 function getItem(arr) {
@@ -266,6 +273,26 @@ function getItems(arr, platform) {
       items.push(itemObj);
     }
 
+    if (platform === 'microsoft') {
+      const id = getId(arr[i]);
+      const name = arr[i][keyNm];
+      const price = arr[i][keyPr];
+      let itemObj = {
+        id: isValidValue(id) ? makeString(id) : undefined,
+        name: isValidValue(name) ? makeString(name) : undefined,
+        price: isValidValue(price) ? makeNumber(price) : undefined,
+        quantity: qt
+      };
+
+      for (let prop in customParamMap) {
+        if (customParamMap[prop]) {
+          itemObj[customParamMap[prop]] = arr[i][prop];
+        }
+      }
+
+      items.push(itemObj);
+    }
+
     if (platform === 'gAdsOff') {
       const id = getId(arr[i]);
       items.push({
@@ -353,6 +380,12 @@ function getItems(arr, platform) {
 /*==============================================================================
   Helpers
 ==============================================================================*/
+
+function isValidValue(value) {
+  const valueType = getType(value);
+  if (valueType === 'null' || valueType === 'undefined' || value !== value) return false;
+  return value !== '' && value !== 'undefined' && value !== 'null';
+}
 
 function toFixed2(value) {
   if (!value) return value;
