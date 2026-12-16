@@ -1,6 +1,8 @@
 homepage: 'https://stape.io/'
 documentation: 'https://github.com/stape-io/universal-conversions-variable'
 versions:
+  - sha: 28a009843978b23806d6b3cf2326cb8f1f47117d
+    changeNotes: Show only the keys each output reads; add GA4 Data Layer items, TikTok content_ids and JSON output.
   - sha: a18db8b1ff769e25597a94b7e289d0173a787820
     changeNotes: Add Microsoft Advertising UET items and ecomm_prodid outputs.
   - sha: 463022e5c1e449e9935539203392cfdb9115c070

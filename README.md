@@ -22,6 +22,16 @@ It currently supports the following platforms:
 - OpenAI (ChatGPT Ads) Measurement Pixel
 - Generic (returns the items with a rebuilt Product ID, or a flat ID array)
 
+## Input Array and Keys
+
+- **Input Array**: an array of product objects, such as a Data Layer Variable that reads `ecommerce.items`.
+- **Use GA4 ecommerce items from the Data Layer**: reads `ecommerce.items` from the Data Layer instead of the Input Array and uses the GA4 item keys (`item_id`, `item_name`, `price`, `quantity` and `item_category`), so the key fields are hidden. The OpenAI outputs take the currency from the item's `currency` or from `ecommerce.currency`.
+  - **Ignore recursive merges (Data Layer Version 1)**, on by default: reads `ecommerce` as set by the latest Data Layer push that included it, so items from an earlier event are never mixed into the current one. Turn it off to read the merged Data Layer (Version 2), like a Data Layer Variable does by default. With it off, push `{ecommerce: null}` before each ecommerce event, or the items of an earlier event can be mixed in.
+- **Input Array Keys** shows only the keys that the selected output reads. For example, Meta **content_ids [ ]** needs only the Product ID Key, and **value** needs only the Price and Quantity Keys.
+- **Output Formatting Options**: **Return stringified JSON** returns the output as a JSON string.
+
+TikTok **content_ids [ ]** returns the Product IDs as strings and leaves out items without an ID. TikTok **contents [ { } ]** also accepts **Additional/Optional Parameters**.
+
 ## Microsoft Advertising UET
 
 Pick **Microsoft Advertising UET** as the Platform to fill the Event Parameters of the [Microsoft UET Pixel tag by Stape](https://github.com/stape-io/microsoft-uet-pixel-tag) or of the native UET tag:
